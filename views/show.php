@@ -38,7 +38,7 @@ $hasFile = $capsule['file_path'] !== null;
     </span>
     <h1 style="margin-top:8px"><?= e($capsule['title']) ?></h1>
     <p class="subtitle">Sealed on <?= time_tag($capsule['created_at']) ?> · opened on <?= time_tag($capsule['opened_at']) ?></p>
-    <div class="letter"><?= e($capsule['message']) ?></div>
+    <div class="letter"><?= e(decrypt_message($capsule['message'])) ?></div>
 <?php if ($hasFile && capsule_is_image($capsule)): ?>
 
     <img class="attachment-image" src="/capsules/<?= $id ?>/file" alt="Attachment: <?= e($capsule['file_name']) ?>">
