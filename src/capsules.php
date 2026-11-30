@@ -50,7 +50,7 @@ function capsule_create(array $data): array
         [
             $data['user_id'],
             $data['title'],
-            $data['message'],
+            encrypt_message($data['message']),
             $data['open_at_utc']->format('Y-m-d H:i:s'), // UTC
             $data['is_public'] ? 'true' : 'false',
             $data['recipient_email'] !== '' ? $data['recipient_email'] : null,

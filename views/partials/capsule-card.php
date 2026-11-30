@@ -17,7 +17,7 @@ $opened = capsule_is_opened($capsule);
 <?php endif; ?>
   <h2><?= e($capsule['title']) ?></h2>
 <?php if ($opened): ?>
-  <p class="excerpt"><?= e(excerpt($capsule['message'])) ?></p>
+  <p class="excerpt"><?= e(excerpt(decrypt_message($capsule['message']))) ?></p>
 <?php endif; ?>
   <div class="capsule-meta">
     <span>
