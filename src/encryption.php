@@ -53,25 +53,49 @@ function decrypt_message(string $message): string
         return $message;
     }
 
+    $decoded = base64_decode(substr($message, 7), true);
+
+    if ($decoded === false) {
+        throw new RuntimeException('Invalid encrypted message.');
+    }
+
     $data = json_decode(
-        base64_decode(substr($message, 7)),
+        $decoded,
         true,
         512,
         JSON_THROW_ON_ERROR
     );
 
+    if (!is_array($data)) {
+        throw new RuntimeException('Invalid encrypted message.');
+    }
+
+    $iv = base64_decode($data['iv'] ?? '', true);
+    $tag = base64_decode($data['tag'] ?? '', true);
+    $ciphertext = base64_decode($data['ciphertext'] ?? '', true);
+    $encryptedKey = base64_decode($data['encrypted_key'] ?? '', true);
+
+    if (
+        $iv === false || strlen($iv) !== 12 ||
+        $tag === false || strlen($tag) !== 16 ||
+        $ciphertext === false ||
+        $encryptedKey === false || $encryptedKey === ''
+    ) {
+        throw new RuntimeException('Invalid encrypted message.');
+    }
+
     $result = encryption_kms_client()->decrypt([
         'KeyId' => config('KMS_KEY_ARN'),
-        'CiphertextBlob' => base64_decode($data['encrypted_key']),
+        'CiphertextBlob' => $encryptedKey,
     ]);
 
     $plaintext = openssl_decrypt(
-        base64_decode($data['ciphertext']),
+        $ciphertext,
         'aes-256-gcm',
         $result['Plaintext'],
         OPENSSL_RAW_DATA,
-        base64_decode($data['iv']),
-        base64_decode($data['tag'])
+        $iv,
+        $tag
     );
 
     if ($plaintext === false) {
